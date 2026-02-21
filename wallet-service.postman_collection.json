@@ -1,0 +1,209 @@
+{
+    "info": {
+        "name": "Wallet Service API",
+        "_postman_id": "d1f0e9e2-1111-2222-3333-walletservice",
+        "description": "Postman collection for testing Wallet Service (Ledger + Idempotency)",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000"
+        },
+        {
+            "key": "user1",
+            "value": "11111111-1111-1111-1111-111111111111"
+        },
+        {
+            "key": "user2",
+            "value": "22222222-2222-2222-2222-222222222222"
+        }
+    ],
+    "item": [
+        {
+            "name": "Health Check",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/wallet/health",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "wallet",
+                        "health"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Topup User1 (100)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Idempotency-Key",
+                        "value": "topup-001"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"userId\": \"{{user1}}\",\n  \"assetId\": 1,\n  \"amount\": 100\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/wallet/topup",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "wallet",
+                        "topup"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Bonus User1 (50)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Idempotency-Key",
+                        "value": "bonus-001"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"userId\": \"{{user1}}\",\n  \"assetId\": 1,\n  \"amount\": 50\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/wallet/bonus",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "wallet",
+                        "bonus"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Spend User1 (30)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Idempotency-Key",
+                        "value": "spend-001"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"userId\": \"{{user1}}\",\n  \"assetId\": 1,\n  \"amount\": 30\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/wallet/spend",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "wallet",
+                        "spend"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Get Balance User1",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/wallet/{{user1}}/balance",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "wallet",
+                        "{{user1}}",
+                        "balance"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Duplicate Idempotency Test (Topup Again)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Idempotency-Key",
+                        "value": "topup-001"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"userId\": \"{{user1}}\",\n  \"assetId\": 1,\n  \"amount\": 100\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/wallet/topup",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "wallet",
+                        "topup"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Insufficient Balance Test",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Idempotency-Key",
+                        "value": "spend-999"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"userId\": \"{{user1}}\",\n  \"assetId\": 1,\n  \"amount\": 100000\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/wallet/spend",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "wallet",
+                        "spend"
+                    ]
+                }
+            }
+        }
+    ]
+}
